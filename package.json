@@ -1,0 +1,9 @@
+{
+  "name": "eco-web-marketplace",
+  "version": "1.0.0",
+  "description": "Éco-Responsable — Web Marketplace Matières Recyclées & Bourse BTP (60 écrans, Appwrite)",
+  "scripts": {
+    "build": "mkdir -p dist && cp -r public/* dist/",
+    "validate": "test -f public/index.html && ls public/images/*.jpg >/dev/null"
+  }
+}

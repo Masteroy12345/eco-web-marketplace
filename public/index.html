@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éco-Responsable — Marketplace Circulaire & Bourse BTP (Yaoundé)</title>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+  <style>
+    :root { --g:#114B36; --g2:#186649; --gold:#E2B04A; --cream:#FAF9F5; --ink:#12241C; --muted:#5B6D65; --card:#FFFFFF; --line:#E3E8E5; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,-apple-system,sans-serif; }
+    body { background:var(--cream); color:var(--ink); min-height:100vh; }
+    header { background:var(--g); color:#fff; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; position:sticky; top:0; z-index:20; box-shadow:0 4px 18px rgba(17,75,54,.18); }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:18px; }
+    .brand span { background:var(--gold); color:var(--ink); font-size:11px; padding:3px 8px; border-radius:99px; font-weight:700; }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .nav button { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.18); padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; font-size:13px; }
+    .nav button.active, .nav button:hover { background:var(--gold); color:var(--ink); border-color:var(--gold); }
+    .status-pill { font-size:12px; background:rgba(255,255,255,.14); padding:6px 12px; border-radius:99px; display:flex; align-items:center; gap:6px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#4ade80; }
+    .hero { max-width:1240px; margin:24px auto 12px; padding:24px; background:linear-gradient(120deg,var(--g),var(--g2)); color:#fff; border-radius:20px; display:grid; grid-template-columns:1.5fr 1fr; gap:20px; align-items:center; }
+    @media(max-width:820px){ .hero { grid-template-columns:1fr; margin:14px; } }
+    .hero h1 { font-size:28px; margin-bottom:8px; }
+    .hero p { color:#d7ebe2; font-size:14px; line-height:1.5; }
+    .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .kpi { background:rgba(255,255,255,.12); border-radius:14px; padding:12px; text-align:center; }
+    .kpi strong { display:block; font-size:20px; color:var(--gold); }
+    .kpi small { font-size:11px; color:#d7ebe2; }
+    main { max-width:1240px; margin:0 auto; padding:12px 24px 60px; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:16px 0 20px; }
+    .filters { display:flex; gap:8px; flex-wrap:wrap; }
+    .filters button { padding:8px 14px; border-radius:99px; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:600; font-size:13px; color:var(--ink); }
+    .filters button.active { background:var(--g); color:#fff; border-color:var(--g); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:18px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; transition:transform .18s, box-shadow .18s; }
+    .card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(17,75,54,.10); }
+    .card img { width:100%; height:180px; object-fit:cover; background:#e7ece9; }
+    .card-body { padding:16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .tag { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:99px; background:#e6f4ee; color:var(--g); width:fit-content; }
+    .tag.btp { background:#fef3d6; color:#8a5d00; }
+    .card h3 { font-size:16px; }
+    .meta { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; }
+    .price-row { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:10px; border-top:1px solid var(--line); }
+    .price { font-size:18px; font-weight:800; color:var(--g); }
+    .btn { background:var(--g); color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; font-size:13px; }
+    .btn:hover { background:var(--g2); }
+    .btn-gold { background:var(--gold); color:var(--ink); }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:18px; padding:20px; margin-top:16px; }
+    .screens-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; margin-top:12px; }
+    .scr { border:1px solid var(--line); border-radius:10px; padding:10px; font-size:12px; background:var(--cream); }
+    .scr b { color:var(--g); }
+    .cart-drawer { position:fixed; right:20px; bottom:20px; background:var(--g); color:#fff; padding:12px 18px; border-radius:99px; box-shadow:0 10px 26px rgba(0,0,0,.25); cursor:pointer; font-weight:700; display:flex; gap:10px; align-items:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🌿 ÉCO-RESPONSABLE <span>Marketplace & BTP</span></div>
+    <div class="nav">
+      <button class="active" onclick="setTab('catalog',this)">Catalogue Lots</button>
+      <button onclick="setTab('mrv',this)">Traçabilité MRV</button>
+      <button onclick="setTab('publish',this)">Publier un lot</button>
+      <button onclick="setTab('screens',this)">60 Écrans Web</button>
+    </div>
+    <div class="status-pill"><span class="dot" id="awDot"></span><span id="awStatus">Appwrite : Connexion...</span></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Bourse des Matières Recyclées & Réemploi BTP</h1>
+      <p>Connecte le Hub Valorisation HYSACAM (Modèle Camtel), les collecteurs trieurs et les chantiers BTP (Reverse Logistics — EcoSkills 2027) avec traçabilité carbone MRV et règlement Mobile Money / virement.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><strong>18,4 t</strong><small>Lots disponibles</small></div>
+      <div class="kpi"><strong>31,2 t</strong><small>CO₂ évité (MRV)</small></div>
+      <div class="kpi"><strong>60</strong><small>Modules Web</small></div>
+    </div>
+  </section>
+
+  <main>
+    <section id="tab-catalog">
+      <div class="toolbar">
+        <div class="filters">
+          <button class="active" onclick="filterSeg('ALL',this)">Tous les lots</button>
+          <button onclick="filterSeg('MATIERES',this)">Matières Recyclées (B2C/B2B)</button>
+          <button onclick="filterSeg('BTP',this)">Bourse BTP & Reverse Logistics</button>
+        </div>
+        <input id="search" oninput="renderLots()" placeholder="Rechercher PET, parpaings, acier, Yaoundé..." style="padding:9px 14px;border-radius:10px;border:1px solid var(--line);min-width:260px;" />
+      </div>
+      <div class="grid" id="lotsGrid"></div>
+    </section>
+
+    <section id="tab-mrv" style="display:none">
+      <div class="panel">
+        <h2>Traçabilité Carbone MRV — EcoSkills 2027</h2>
+        <p style="color:var(--muted);margin:8px 0 14px;font-size:14px;">Chaque transaction génère un bordereau numérique de pesée (Hub Valorisation HYSACAM) et un certificat d'émissions évitées (CO₂e).</p>
+        <div class="kpis" style="max-width:720px">
+          <div class="kpi" style="background:var(--cream);color:var(--ink)"><strong style="color:var(--g)">1,8 kg CO₂</strong><small style="color:var(--muted)">par kg PET recyclé</small></div>
+          <div class="kpi" style="background:var(--cream);color:var(--ink)"><strong style="color:var(--g)">9,2 kg CO₂</strong><small style="color:var(--muted)">par kg Aluminium</small></div>
+          <div class="kpi" style="background:var(--cream);color:var(--ink)"><strong style="color:var(--g)">1,9 kg CO₂</strong><small style="color:var(--muted)">par kg Acier BTP réemployé</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-publish" style="display:none">
+      <div class="panel" style="max-width:620px">
+        <h2>Publier un lot sur la Marketplace (Appwrite)</h2>
+        <form onsubmit="publishLot(event)" style="display:grid;gap:12px;margin-top:14px">
+          <input id="pTitle" required placeholder="Titre du lot (ex: Balles PET clair 500 kg)" style="padding:10px;border:1px solid var(--line);border-radius:10px" />
+          <select id="pSeg" style="padding:10px;border:1px solid var(--line);border-radius:10px">
+            <option value="MATIERES">Matières Recyclées (PET, Alu, Carton)</option>
+            <option value="BTP">Bourse BTP & Reverse Logistics</option>
+          </select>
+          <input id="pQty" type="number" required placeholder="Quantité (kg)" style="padding:10px;border:1px solid var(--line);border-radius:10px" />
+          <input id="pPrice" type="number" required placeholder="Prix total (FCFA)" style="padding:10px;border:1px solid var(--line);border-radius:10px" />
+          <input id="pLoc" required value="Hub Valorisation HYSACAM — Yaoundé" style="padding:10px;border:1px solid var(--line);border-radius:10px" />
+          <button class="btn btn-gold" type="submit">Publier le lot</button>
+          <div id="pubMsg" style="font-size:13px;color:var(--g);font-weight:600"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-screens" style="display:none">
+      <div class="panel">
+        <h2>Architecture des 60 Écrans Web Marketplace & BTP</h2>
+        <div class="screens-grid" id="screensGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cart-drawer" onclick="checkoutCart()">🛒 Panier : <span id="cartCount">0</span> lot(s) · <span id="cartTotal">0</span> FCFA</div>
+
+  <script>
+    const APPWRITE_ENDPOINT = 'https://appwrite.kernelforge.codes/v1';
+    const APPWRITE_PROJECT_ID = '6b0e8422001e741bee56';
+    const DEFAULT_LOTS = [
+      { id:'1', title:'Balle PET Bouteilles Triées (Clair)', segment:'MATIERES', material:'PET', quantityKg:850, priceFcfa:212500, location:'Hub Valorisation HYSACAM (Modèle Camtel)', sellerName:'Collectif Tri Melen', imageUrl:'/images/lot_pet_bouteilles_triees.jpg' },
+      { id:'2', title:'Canettes Aluminium Compactées (99%)', segment:'MATIERES', material:'Aluminium', quantityKg:420, priceFcfa:273000, location:'Hub Valorisation Yaoundé', sellerName:'Éco-Collecteurs Nlongkak', imageUrl:'/images/lot_canettes_aluminium_compactees.jpg' },
+      { id:'3', title:'Cartons Ondulés Propres & Secs', segment:'MATIERES', material:'Carton', quantityKg:1200, priceFcfa:144000, location:'Zone Marché Mokolo', sellerName:'Coopérative Propre Centre', imageUrl:'/images/lot_cartons_propres_tries.jpg' },
+      { id:'4', title:'Palette Parpaings Creux 15 cm (Surplus Chantier)', segment:'BTP', material:'Béton BTP', quantityKg:2400, priceFcfa:195000, location:'Chantier Biyem-Assi', sellerName:'Reverse Logistics BTP Yaoundé', imageUrl:'/images/btp_parpaings_creux_15.jpg' },
+      { id:'5', title:'Fers à Béton HA12 — Fin de Lot Certifié', segment:'BTP', material:'Acier BTP', quantityKg:1500, priceFcfa:645000, location:'Chantier Odza / Mvan', sellerName:'Bourse Matériaux BTP', imageUrl:'/images/btp_fers_a_beton_12.jpg' },
+      { id:'6', title:'Planches Bois de Coffrage Réemployables', segment:'BTP', material:'Bois BTP', quantityKg:980, priceFcfa:168000, location:'Chantier Bastos', sellerName:'Éco-Chantier Nord', imageUrl:'/images/btp_bois_coffrage.jpg' },
+    ];
+
+    let lots = [...DEFAULT_LOTS];
+    let currentSeg = 'ALL';
+    let cart = [];
+
+    async function initAppwrite() {
+      try {
+        const client = new Appwrite.Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID);
+        const databases = new Appwrite.Databases(client);
+        const res = await databases.listDocuments('eco_db', 'waste_lots_marketplace');
+        if (res.documents && res.documents.length) {
+          lots = res.documents.map(d => ({ ...d, id: d.$id }));
+        }
+        document.getElementById('awStatus').textContent = 'Appwrite Live · Connecté';
+      } catch (e) {
+        document.getElementById('awStatus').textContent = 'Appwrite Ready (Mode Démo)';
+        document.getElementById('awDot').style.background = '#E2B04A';
+      }
+      renderLots();
+    }
+
+    function setTab(id, btn) {
+      ['catalog','mrv','publish','screens'].forEach(t => document.getElementById('tab-'+t).style.display = t===id ? 'block' : 'none');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function filterSeg(seg, btn) {
+      currentSeg = seg;
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderLots();
+    }
+
+    function renderLots() {
+      const q = (document.getElementById('search').value || '').toLowerCase();
+      const filtered = lots.filter(l => (currentSeg === 'ALL' || l.segment === currentSeg) && (l.title + ' ' + l.material + ' ' + l.location).toLowerCase().includes(q));
+      document.getElementById('lotsGrid').innerHTML = filtered.map(l => `
+        <article class="card">
+          <img src="${l.imageUrl || '/images/lot_pet_bouteilles_triees.jpg'}" alt="${l.title}" />
+          <div class="card-body">
+            <span class="tag ${l.segment==='BTP'?'btp':''}">${l.segment==='BTP'?'Bourse BTP':'Matière Recyclée'} · ${l.material}</span>
+            <h3>${l.title}</h3>
+            <div class="meta"><span>📍 ${l.location}</span><span>⚖️ ${l.quantityKg} kg</span></div>
+            <div class="meta"><span>🏢 ${l.sellerName}</span><span>✓ Traçabilité MRV</span></div>
+            <div class="price-row">
+              <div class="price">${Number(l.priceFcfa).toLocaleString('fr-FR')} FCFA</div>
+              <button class="btn" onclick="addCart('${l.id}')">Ajouter</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addCart(id) {
+      const lot = lots.find(l => l.id === id);
+      if (!lot) return;
+      cart.push(lot);
+      document.getElementById('cartCount').textContent = cart.length;
+      document.getElementById('cartTotal').textContent = cart.reduce((s, x) => s + Number(x.priceFcfa), 0).toLocaleString('fr-FR');
+    }
+
+    function checkoutCart() {
+      if (!cart.length) return alert('Votre panier est vide.');
+      alert(`Commande enregistrée (${cart.length} lot(s) — ${cart.reduce((s,x)=>s+Number(x.priceFcfa),0).toLocaleString('fr-FR')} FCFA).\nRèglement Mobile Money / Virement B2B + certificat MRV généré.`);
+      cart = [];
+      document.getElementById('cartCount').textContent = '0';
+      document.getElementById('cartTotal').textContent = '0';
+    }
+
+    function publishLot(e) {
+      e.preventDefault();
+      const newLot = {
+        id: 'local-' + Date.now(),
+        title: document.getElementById('pTitle').value,
+        segment: document.getElementById('pSeg').value,
+        material: document.getElementById('pSeg').value === 'BTP' ? 'Matériau BTP' : 'Matière Triée',
+        quantityKg: Number(document.getElementById('pQty').value),
+        priceFcfa: Number(document.getElementById('pPrice').value),
+        location: document.getElementById('pLoc').value,
+        sellerName: 'Partenaire Kernel Forge',
+        imageUrl: document.getElementById('pSeg').value === 'BTP' ? '/images/btp_parpaings_creux_15.jpg' : '/images/lot_pet_bouteilles_triees.jpg'
+      };
+      lots.unshift(newLot);
+      document.getElementById('pubMsg').textContent = '✓ Lot publié dans le catalogue !';
+      e.target.reset();
+      renderLots();
+    }
+
+    const WEB_60 = [
+      '01 Accueil Marketplace','02 Catalogue PET','03 Catalogue Aluminium','04 Catalogue Carton','05 Bourse BTP Parpaings','06 Bourse BTP Acier',
+      '07 Bourse BTP Bois','08 Détail Lot & Pesée','09 Calculateur CO2 MRV','10 Panier B2B','11 Devis Chantier','12 Paiement MTN MoMo',
+      '13 Paiement Orange Money','14 Virement Entreprise','15 Facture & Reçu','16 Suivi Livraison','17 Carte Points Dépôt','18 Publier un Lot',
+      '19 Mes Annonces','20 Négociation B2B','21 Messagerie Acheteur','22 Profil Entreprise','23 Vérification KYC','24 Certificats MRV',
+      '25 Historique Commandes','26 Favoris & Alertes','27 Reverse Logistics Eiffage','28 Diagnostic Déchets Chantier','29 Planning Enlèvement','30 Contrat Cadre B2B',
+      '31 Tarifs Matières Live','32 Index Qualité Tri','33 Audit Qualité Hub','34 Bons de Pesée','35 Bordereau BSD','36 Statistiques Vendeur',
+      '37 Statistiques Acheteur','38 Gestion Équipe B2B','39 Multi-Chantiers','40 API Partenaires','41 Export CSV/PDF','42 Notifications Live',
+      '43 Support & Litiges','44 Évaluation Vendeur','45 Badge Éco-Entreprise','46 Simulateur Économies','47 Annuaire Recycleurs','48 Annuaire BTP',
+      '49 Centres HYSACAM','50 Modèle Camtel Hub','51 Aide & FAQ','52 Mentions & CGV','53 Connexion Appwrite','54 Inscription Pro',
+      '55 Mot de Passe Oublié','56 Sécurité 2FA','57 Paramètres Compte','58 Langue FR/EN','59 Mode Sombre','60 Tableau de Bord Impact'
+    ];
+    document.getElementById('screensGrid').innerHTML = WEB_60.map(s => `<div class="scr"><b>WEB ·</b> ${s}</div>`).join('');
+
+    initAppwrite();
+  </script>
+</body>
+</html>
